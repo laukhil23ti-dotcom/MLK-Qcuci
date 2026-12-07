@@ -39,6 +39,24 @@
                 android:lineSpacingExtra="4dp"
                 android:layout_marginBottom="16dp" />
 
+            <!-- Scan QR Button for Live Order Tracking -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnScanQrTracking"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:text="@string/btn_scan_tracking"
+                android:textColor="@color/white"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                app:cornerRadius="12dp"
+                app:backgroundTint="@color/qcuci_teal_primary"
+                app:icon="@android:drawable/ic_menu_compass"
+                app:iconGravity="textStart"
+                app:iconPadding="8dp"
+                app:iconTint="@color/white"
+                android:layout_marginBottom="16dp" />
+
+            <!-- Live Status Card -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -53,6 +71,7 @@
                     android:padding="16dp">
 
                     <TextView
+                        android:id="@+id/tvTrackingOrderId"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/tracking_order_id"
@@ -61,6 +80,7 @@
                         android:textStyle="bold" />
 
                     <TextView
+                        android:id="@+id/tvTrackingTimeline"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/tracking_timeline"

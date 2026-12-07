@@ -361,7 +361,24 @@
                     android:lineSpacingExtra="4dp"
                     android:layout_marginBottom="20dp" />
 
-                <!-- Button 1: Explore Layanan Detail -->
+                <!-- Button 1: Camera & QR Code -->
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnCameraQr"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:text="@string/btn_camera_qr"
+                    android:textColor="@color/white"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    app:cornerRadius="12dp"
+                    app:backgroundTint="@color/qcuci_teal_primary"
+                    app:icon="@android:drawable/ic_menu_camera"
+                    app:iconGravity="textStart"
+                    app:iconPadding="8dp"
+                    app:iconTint="@color/white"
+                    android:layout_marginBottom="10dp" />
+
+                <!-- Button 2: Explore Layanan Detail -->
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnMyProject"
                     android:layout_width="match_parent"
@@ -371,31 +388,33 @@
                     android:textSize="14sp"
                     android:textStyle="bold"
                     app:cornerRadius="12dp"
-                    app:backgroundTint="@color/qcuci_teal_primary"
+                    app:backgroundTint="@color/qcuci_gold"
                     app:icon="@android:drawable/ic_menu_info_details"
                     app:iconGravity="textStart"
                     app:iconPadding="8dp"
                     app:iconTint="@color/white"
                     android:layout_marginBottom="10dp" />
 
-                <!-- Button 2: Calculator Activity -->
+                <!-- Button 3: Calculator Activity -->
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnCalculator"
                     android:layout_width="match_parent"
                     android:layout_height="52dp"
                     android:text="@string/btn_calculator"
-                    android:textColor="@color/white"
+                    android:textColor="@color/qcuci_teal_primary"
                     android:textSize="14sp"
                     android:textStyle="bold"
                     app:cornerRadius="12dp"
-                    app:backgroundTint="@color/qcuci_gold"
+                    app:backgroundTint="@color/qcuci_teal_light"
+                    app:strokeColor="@color/qcuci_teal_primary"
+                    app:strokeWidth="1.5dp"
                     app:icon="@android:drawable/ic_menu_manage"
                     app:iconGravity="textStart"
                     app:iconPadding="8dp"
-                    app:iconTint="@color/white"
+                    app:iconTint="@color/qcuci_teal_primary"
                     android:layout_marginBottom="10dp" />
 
-                <!-- Button 3: Website Activity -->
+                <!-- Button 4: Website Activity -->
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnWebsite"
                     android:layout_width="match_parent"
@@ -405,7 +424,7 @@
                     android:textSize="14sp"
                     android:textStyle="bold"
                     app:cornerRadius="12dp"
-                    app:backgroundTint="@color/qcuci_teal_light"
+                    app:backgroundTint="@color/white"
                     app:strokeColor="@color/qcuci_teal_primary"
                     app:strokeWidth="1.5dp"
                     app:icon="@android:drawable/ic_menu_compass"

@@ -62,7 +62,8 @@
         android:layout_height="wrap_content"
         android:hint="@string/hint_dialog_status"
         app:boxStrokeColor="@color/qcuci_teal_primary"
-        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox">
+        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+        android:layout_marginBottom="16dp">
 
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/etDialogStatus"
@@ -72,5 +73,32 @@
             android:textColor="@color/qcuci_text_dark" />
 
     </com.google.android.material.textfield.TextInputLayout>
+
+    <!-- Camera Photo Capture for Proof of Laundry / Receipt -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnDialogTakePhoto"
+        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:text="@string/btn_take_proof"
+        android:textColor="@color/qcuci_teal_primary"
+        android:textSize="12sp"
+        android:textStyle="bold"
+        app:strokeColor="@color/qcuci_teal_primary"
+        app:cornerRadius="10dp"
+        app:icon="@android:drawable/ic_menu_camera"
+        app:iconTint="@color/qcuci_teal_primary"
+        android:layout_marginBottom="10dp" />
+
+    <ImageView
+        android:id="@+id/imgDialogPhotoPreview"
+        android:layout_width="match_parent"
+        android:layout_height="120dp"
+        android:scaleType="fitCenter"
+        android:visibility="gone"
+        android:background="@color/qcuci_teal_light"
+        android:padding="4dp"
+        android:contentDescription="@string/desc_proof_photo"
+        android:layout_marginBottom="8dp" />
 
 </LinearLayout>

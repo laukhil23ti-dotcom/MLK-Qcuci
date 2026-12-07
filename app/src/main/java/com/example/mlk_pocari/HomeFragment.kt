@@ -31,6 +31,7 @@ class HomeFragment : Fragment() {
         val cardProfile = view.findViewById<CardView>(R.id.cardGridProfile)
 
         // Bind Quick Action Buttons
+        val btnCameraQr = view.findViewById<Button>(R.id.btnCameraQr)
         val btnMyProject = view.findViewById<Button>(R.id.btnMyProject)
         val btnCalculator = view.findViewById<Button>(R.id.btnCalculator)
         val btnWebsite = view.findViewById<Button>(R.id.btnWebsite)
@@ -62,6 +63,11 @@ class HomeFragment : Fragment() {
 
         cardProfile?.setOnClickListener {
             val intent = Intent(requireContext(), DeveloperActivity::class.java)
+            startActivity(intent)
+        }
+
+        btnCameraQr?.setOnClickListener {
+            val intent = Intent(requireContext(), CameraQrActivity::class.java)
             startActivity(intent)
         }
 

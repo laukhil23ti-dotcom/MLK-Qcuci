@@ -1,15 +1,23 @@
 package com.example.mlk_pocari
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.MenuItem
 import android.view.View
+import android.widget.Button
 import android.widget.EditText
+import android.widget.ImageView
 import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -17,8 +25,11 @@ import com.example.mlk_pocari.data.api.SupabaseClient
 import com.example.mlk_pocari.data.model.OrderData
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.floatingactionbutton.FloatingActionButton
+import com.google.zxing.BarcodeFormat
+import com.journeyapps.barcodescanner.BarcodeEncoder
 import kotlinx.coroutines.launch
 import retrofit2.HttpException
+import java.io.File
 
 class OrderHistoryActivity : AppCompatActivity() {
 
@@ -27,6 +38,31 @@ class OrderHistoryActivity : AppCompatActivity() {
     private lateinit var progressBar: ProgressBar
     private lateinit var tvEmpty: TextView
     private lateinit var fabAddOrder: FloatingActionButton
+
+    // Photo Capture state for Order Form
+    private var tempPhotoUri: Uri? = null
+    private var activeDialogPhotoPreview: ImageView? = null
+
+    // Activity Result Launcher for Camera Capture in Order Form
+    private val takePhotoLauncher =
+        registerForActivityResult(ActivityResultContracts.TakePicture()) { success ->
+            if (success && (tempPhotoUri != null)) {
+                activeDialogPhotoPreview?.setImageURI(tempPhotoUri)
+                activeDialogPhotoPreview?.visibility = View.VISIBLE
+                Toast.makeText(this, "Foto bukti cucian berhasil diambil!", Toast.LENGTH_SHORT).show()
+            } else {
+                Toast.makeText(this, "Batal mengambil foto", Toast.LENGTH_SHORT).show()
+            }
+        }
+
+    private val requestCameraPermission =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted ->
+            if (isGranted) {
+                launchCameraForProof()
+            } else {
+                Toast.makeText(this, getString(R.string.camera_perm_denied), Toast.LENGTH_LONG).show()
+            }
+        }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -71,7 +107,7 @@ class OrderHistoryActivity : AppCompatActivity() {
                     tvEmpty.visibility = View.GONE
                     val adapter = OrderHistoryAdapter(
                         orders = orders,
-                        onItemClick = { order -> showOrderFormDialog(order) },
+                        onItemClick = { order -> showOrderOptionsDialog(order) },
                         onItemLongClick = { order -> showDeleteConfirmDialog(order) },
                     )
                     rvOrderHistory.adapter = adapter
@@ -86,12 +122,53 @@ class OrderHistoryActivity : AppCompatActivity() {
         }
     }
 
+    private fun showOrderOptionsDialog(order: OrderData) {
+        val options = arrayOf("Tampilkan QR Code Nota", "Edit Data Pesanan", "Hapus Pesanan")
+        AlertDialog.Builder(this)
+            .setTitle("Pesanan #${order.id}")
+            .setItems(options) { _, which ->
+                when (which) {
+                    0 -> showQrNotaDialog(order)
+                    1 -> showOrderFormDialog(order)
+                    2 -> showDeleteConfirmDialog(order)
+                }
+            }
+            .setNegativeButton("Tutup", null)
+            .show()
+    }
+
+    private fun showQrNotaDialog(order: OrderData) {
+        val notaPayload = "QCUCI_NOTA:#QC-${order.id}|${order.serviceName}|Rp ${order.totalPrice}"
+        val qrImageView = ImageView(this).apply {
+            setPadding(32, 32, 32, 32)
+        }
+
+        try {
+            val barcodeEncoder = BarcodeEncoder()
+            val bitmap = barcodeEncoder.encodeBitmap(notaPayload, BarcodeFormat.QR_CODE, 450, 450)
+            qrImageView.setImageBitmap(bitmap)
+
+            AlertDialog.Builder(this)
+                .setTitle("QR Code Nota #${order.id}")
+                .setMessage("Tunjukkan QR Code ini kepada petugas atau pindai untuk memantau status pesanan.")
+                .setView(qrImageView)
+                .setPositiveButton("Selesai", null)
+                .show()
+        } catch (e: Exception) {
+            Toast.makeText(this, "Gagal membuat QR Code nota: ${e.localizedMessage}", Toast.LENGTH_SHORT).show()
+        }
+    }
+
     private fun showOrderFormDialog(orderToEdit: OrderData?) {
         val dialogView = LayoutInflater.from(this).inflate(R.layout.dialog_order_form, null)
         val etServiceName = dialogView.findViewById<EditText>(R.id.etDialogServiceName)
         val etWeightQty = dialogView.findViewById<EditText>(R.id.etDialogWeightQty)
         val etTotalPrice = dialogView.findViewById<EditText>(R.id.etDialogTotalPrice)
         val etStatus = dialogView.findViewById<EditText>(R.id.etDialogStatus)
+        val btnTakePhoto = dialogView.findViewById<Button>(R.id.btnDialogTakePhoto)
+        val imgPhotoPreview = dialogView.findViewById<ImageView>(R.id.imgDialogPhotoPreview)
+
+        activeDialogPhotoPreview = imgPhotoPreview
 
         if (orderToEdit != null) {
             etServiceName.setText(orderToEdit.serviceName)
@@ -100,6 +177,10 @@ class OrderHistoryActivity : AppCompatActivity() {
             etStatus.setText(orderToEdit.status)
         } else {
             etStatus.setText("Diproses")
+        }
+
+        btnTakePhoto.setOnClickListener {
+            checkPermissionAndTakePhotoForDialog()
         }
 
         val dialogTitle = if (orderToEdit == null) "Tambah Pesanan Baru" else "Edit Pesanan #${orderToEdit.id}"
@@ -122,7 +203,6 @@ class OrderHistoryActivity : AppCompatActivity() {
                 val currentUserId = if (prefManager.userId > 0) prefManager.userId else 1L
 
                 if (orderToEdit == null) {
-                    // CREATE
                     val newOrder = OrderData(
                         userId = currentUserId,
                         serviceName = serviceName,
@@ -132,7 +212,6 @@ class OrderHistoryActivity : AppCompatActivity() {
                     )
                     createOrder(newOrder)
                 } else {
-                    // UPDATE
                     val updatedOrder = OrderData(
                         userId = orderToEdit.userId,
                         serviceName = serviceName,
@@ -146,6 +225,38 @@ class OrderHistoryActivity : AppCompatActivity() {
             }
             .setNegativeButton("Batal", null)
             .show()
+    }
+
+    private fun checkPermissionAndTakePhotoForDialog() {
+        val hasPermission = ContextCompat.checkSelfPermission(
+            this,
+            Manifest.permission.CAMERA,
+        ) == PackageManager.PERMISSION_GRANTED
+
+        if (hasPermission) {
+            launchCameraForProof()
+        } else {
+            requestCameraPermission.launch(Manifest.permission.CAMERA)
+        }
+    }
+
+    private fun launchCameraForProof() {
+        try {
+            val file = File.createTempFile(
+                "PROOF_${System.currentTimeMillis()}_",
+                ".jpg",
+                getExternalFilesDir(android.os.Environment.DIRECTORY_PICTURES),
+            )
+            val uri = FileProvider.getUriForFile(
+                this,
+                "${applicationContext.packageName}.fileprovider",
+                file,
+            )
+            tempPhotoUri = uri
+            takePhotoLauncher.launch(uri)
+        } catch (e: Exception) {
+            Toast.makeText(this, "Gagal menyiapkan file foto: ${e.localizedMessage}", Toast.LENGTH_SHORT).show()
+        }
     }
 
     private fun createOrder(order: OrderData) {
