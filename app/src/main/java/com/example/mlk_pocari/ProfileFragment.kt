@@ -5,20 +5,23 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Button
 import android.widget.Toast
 import androidx.fragment.app.Fragment
+import com.example.mlk_pocari.databinding.FragmentProfileBinding
 
 class ProfileFragment : Fragment() {
 
+    private var _binding: FragmentProfileBinding? = null
+    private val binding get() = _binding!!
     private lateinit var prefManager: PrefManager
 
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?,
-    ): View? {
-        return inflater.inflate(R.layout.fragment_profile, container, false)
+    ): View {
+        _binding = FragmentProfileBinding.inflate(inflater, container, false)
+        return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -26,15 +29,12 @@ class ProfileFragment : Fragment() {
 
         prefManager = PrefManager(requireContext())
 
-        val btnRating = view.findViewById<Button>(R.id.btnRating)
-        val btnLogout = view.findViewById<Button>(R.id.btnLogout)
-
-        btnRating.setOnClickListener {
+        binding.btnRating.setOnClickListener {
             val intent = Intent(requireContext(), RatingActivity::class.java)
             startActivity(intent)
         }
 
-        btnLogout.setOnClickListener {
+        binding.btnLogout.setOnClickListener {
             prefManager.logout()
             Toast.makeText(requireContext(), "Berhasil logout", Toast.LENGTH_SHORT).show()
             val intent = Intent(requireContext(), LoginActivity::class.java).apply {
@@ -43,5 +43,10 @@ class ProfileFragment : Fragment() {
             startActivity(intent)
             activity?.finish()
         }
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
     }
 }

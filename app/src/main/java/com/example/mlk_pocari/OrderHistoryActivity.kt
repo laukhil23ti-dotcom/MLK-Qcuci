@@ -123,18 +123,33 @@ class OrderHistoryActivity : AppCompatActivity() {
     }
 
     private fun showOrderOptionsDialog(order: OrderData) {
-        val options = arrayOf("Tampilkan QR Code Nota", "Edit Data Pesanan", "Hapus Pesanan")
+        val options = arrayOf(
+            "Tampilkan QR Code Nota",
+            "Lihat Ringkasan Nota (Bottom Sheet)",
+            "Edit Data Pesanan",
+            "Hapus Pesanan",
+        )
         AlertDialog.Builder(this)
             .setTitle("Pesanan #${order.id}")
             .setItems(options) { _, which ->
                 when (which) {
                     0 -> showQrNotaDialog(order)
-                    1 -> showOrderFormDialog(order)
-                    2 -> showDeleteConfirmDialog(order)
+                    1 -> showSummaryBottomSheet(order)
+                    2 -> showOrderFormDialog(order)
+                    3 -> showDeleteConfirmDialog(order)
                 }
             }
             .setNegativeButton("Tutup", null)
             .show()
+    }
+
+    private fun showSummaryBottomSheet(order: OrderData) {
+        val bottomSheet = SummaryBottomSheetDialog(
+            orderId = "#QC-${order.id}",
+            serviceName = "${order.serviceName} (${order.weightQty})",
+            totalPrice = "Rp ${order.totalPrice}",
+        )
+        bottomSheet.show(supportFragmentManager, "SummaryBottomSheetDialog")
     }
 
     private fun showQrNotaDialog(order: OrderData) {

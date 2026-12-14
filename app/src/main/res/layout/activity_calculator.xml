@@ -236,7 +236,8 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
-                        android:gravity="center_vertical">
+                        android:gravity="center_vertical"
+                        android:layout_marginBottom="12dp">
 
                         <TextView
                             android:layout_width="0dp"
@@ -257,6 +258,22 @@
                             android:textStyle="bold" />
 
                     </LinearLayout>
+
+                    <!-- Button to Open BottomSheet Summary -->
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnViewSummarySheet"
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp"
+                        android:text="@string/btn_view_summary_sheet"
+                        android:textColor="@color/white"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
+                        app:cornerRadius="10dp"
+                        app:backgroundTint="@color/qcuci_teal_primary"
+                        app:icon="@android:drawable/ic_menu_agenda"
+                        app:iconGravity="textStart"
+                        app:iconPadding="8dp"
+                        app:iconTint="@color/white" />
 
                 </LinearLayout>
 

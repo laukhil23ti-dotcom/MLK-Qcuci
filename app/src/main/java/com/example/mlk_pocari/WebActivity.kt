@@ -7,45 +7,40 @@ import android.view.MenuItem
 import android.view.View
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import android.widget.ProgressBar
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
-import com.google.android.material.appbar.MaterialToolbar
+import com.example.mlk_pocari.databinding.ActivityWebBinding
 
 class WebActivity : AppCompatActivity() {
 
-    private lateinit var webView: WebView
-    private lateinit var progressBar: ProgressBar
+    private lateinit var binding: ActivityWebBinding
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_web)
+        binding = ActivityWebBinding.inflate(layoutInflater)
+        setContentView(binding.root)
 
-        val toolbar = findViewById<MaterialToolbar>(R.id.toolbarWeb)
-        setSupportActionBar(toolbar)
+        setSupportActionBar(binding.toolbarWeb)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         supportActionBar?.setDisplayShowHomeEnabled(true)
 
-        toolbar.setNavigationOnClickListener {
+        binding.toolbarWeb.setNavigationOnClickListener {
             finish()
         }
 
-        progressBar = findViewById(R.id.progressBar)
-        webView = findViewById(R.id.webView)
+        binding.webView.settings.javaScriptEnabled = true
+        binding.webView.settings.domStorageEnabled = true
 
-        webView.settings.javaScriptEnabled = true
-        webView.settings.domStorageEnabled = true
-
-        webView.webViewClient = object : WebViewClient() {
+        binding.webView.webViewClient = object : WebViewClient() {
             override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
                 super.onPageStarted(view, url, favicon)
-                progressBar.visibility = View.VISIBLE
+                binding.progressBar.visibility = View.VISIBLE
             }
 
             override fun onPageFinished(view: WebView?, url: String?) {
                 super.onPageFinished(view, url)
-                progressBar.visibility = View.GONE
+                binding.progressBar.visibility = View.GONE
             }
         }
 
@@ -53,8 +48,8 @@ class WebActivity : AppCompatActivity() {
             this,
             object : OnBackPressedCallback(enabled = true) {
                 override fun handleOnBackPressed() {
-                    if (::webView.isInitialized && webView.canGoBack()) {
-                        webView.goBack()
+                    if (binding.webView.canGoBack()) {
+                        binding.webView.goBack()
                     } else {
                         finish()
                     }
@@ -62,8 +57,7 @@ class WebActivity : AppCompatActivity() {
             },
         )
 
-        // Web URL for Qcuci Management
-        webView.loadUrl("https://www.qcuci.id")
+        binding.webView.loadUrl("https://www.qcuci.id")
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {

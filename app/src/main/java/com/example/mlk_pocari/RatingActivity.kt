@@ -3,53 +3,41 @@ package com.example.mlk_pocari
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.MenuItem
-import android.widget.Button
 import android.widget.EditText
-import android.widget.LinearLayout
-import android.widget.RatingBar
-import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.example.mlk_pocari.data.api.SupabaseClient
 import com.example.mlk_pocari.data.model.ReviewData
-import com.google.android.material.appbar.MaterialToolbar
+import com.example.mlk_pocari.databinding.ActivityRatingBinding
+import com.example.mlk_pocari.databinding.ItemReviewBinding
 import kotlinx.coroutines.launch
 import retrofit2.HttpException
 
 class RatingActivity : AppCompatActivity() {
 
+    private lateinit var binding: ActivityRatingBinding
     private lateinit var prefManager: PrefManager
-
-    private lateinit var ratingBar: RatingBar
-    private lateinit var etComment: EditText
-    private lateinit var btnSubmitReview: Button
-    private lateinit var containerReviews: LinearLayout
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_rating)
+        binding = ActivityRatingBinding.inflate(layoutInflater)
+        setContentView(binding.root)
 
         prefManager = PrefManager(this)
 
-        val toolbar = findViewById<MaterialToolbar>(R.id.toolbarRating)
-        setSupportActionBar(toolbar)
+        setSupportActionBar(binding.toolbarRating)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         supportActionBar?.setDisplayShowHomeEnabled(true)
 
-        toolbar.setNavigationOnClickListener { finish() }
-
-        ratingBar = findViewById(R.id.ratingBar)
-        etComment = findViewById(R.id.etComment)
-        btnSubmitReview = findViewById(R.id.btnSubmitReview)
-        containerReviews = findViewById(R.id.containerReviews)
+        binding.toolbarRating.setNavigationOnClickListener { finish() }
 
         displayReviews()
 
-        btnSubmitReview.setOnClickListener {
-            val rating = ratingBar.rating
-            val comment = etComment.text.toString().trim()
+        binding.btnSubmitReview.setOnClickListener {
+            val rating = binding.ratingBar.rating
+            val comment = binding.etComment.text.toString().trim()
 
             // Step 1: Validation (Rating must be > 0)
             if (rating <= 0f) {
@@ -73,25 +61,25 @@ class RatingActivity : AppCompatActivity() {
     }
 
     private fun submitReview(review: ReviewData) {
-        btnSubmitReview.isEnabled = false
+        binding.btnSubmitReview.isEnabled = false
 
         lifecycleScope.launch {
             try {
                 SupabaseClient.instance.addReview(review)
                 Toast.makeText(this@RatingActivity, getString(R.string.rating_success), Toast.LENGTH_SHORT).show()
-                ratingBar.rating = 0f
-                etComment.setText("")
+                binding.ratingBar.rating = 0f
+                binding.etComment.setText("")
                 displayReviews()
             } catch (e: Exception) {
                 Toast.makeText(this@RatingActivity, "Gagal mengirim ulasan: ${e.localizedMessage}", Toast.LENGTH_LONG).show()
             } finally {
-                btnSubmitReview.isEnabled = true
+                binding.btnSubmitReview.isEnabled = true
             }
         }
     }
 
     private fun displayReviews() {
-        containerReviews.removeAllViews()
+        binding.containerReviews.removeAllViews()
 
         lifecycleScope.launch {
             try {
@@ -99,30 +87,25 @@ class RatingActivity : AppCompatActivity() {
                 val inflater = LayoutInflater.from(this@RatingActivity)
 
                 reviews.forEach { item ->
-                    val itemView = inflater.inflate(R.layout.item_review, containerReviews, false)
-
-                    val tvUser = itemView.findViewById<TextView>(R.id.tvReviewUser)
-                    val tvStars = itemView.findViewById<TextView>(R.id.tvReviewStars)
-                    val tvDate = itemView.findViewById<TextView>(R.id.tvReviewDate)
-                    val tvComment = itemView.findViewById<TextView>(R.id.tvReviewComment)
+                    val itemBinding = ItemReviewBinding.inflate(inflater, binding.containerReviews, false)
 
                     val isMyUserById = (prefManager.userId > 0L) && (item.userId == prefManager.userId)
                     val isMyUserByName = prefManager.username.isNotEmpty() && item.username.equals(prefManager.username, ignoreCase = true)
                     val isMyReview = isMyUserById || isMyUserByName
 
-                    tvUser.text = if (isMyReview) "${item.username} (Saya)" else item.username
-                    tvStars.text = getString(R.string.star_rating_format, item.rating)
-                    tvDate.text = item.createdAt?.take(10) ?: "Hari ini"
-                    tvComment.text = item.comment
+                    itemBinding.tvReviewUser.text = if (isMyReview) "${item.username} (Saya)" else item.username
+                    itemBinding.tvReviewStars.text = getString(R.string.star_rating_format, item.rating)
+                    itemBinding.tvReviewDate.text = item.createdAt?.take(10) ?: "Hari ini"
+                    itemBinding.tvReviewComment.text = item.comment
 
                     // Allow Edit/Delete if review belongs to logged-in user
                     if (isMyReview) {
-                        itemView.setOnClickListener {
+                        itemBinding.root.setOnClickListener {
                             showReviewOptionsDialog(item)
                         }
                     }
 
-                    containerReviews.addView(itemView)
+                    binding.containerReviews.addView(itemBinding.root)
                 }
             } catch (e: HttpException) {
                 Toast.makeText(this@RatingActivity, "Error (${e.code()}): ${e.message()}", Toast.LENGTH_SHORT).show()

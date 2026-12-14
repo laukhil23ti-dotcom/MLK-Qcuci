@@ -3,47 +3,33 @@ package com.example.mlk_pocari
 import android.os.Bundle
 import android.view.MenuItem
 import android.view.View
-import android.widget.Button
-import android.widget.CheckBox
-import android.widget.EditText
-import android.widget.RadioGroup
-import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
-import com.google.android.material.appbar.MaterialToolbar
-import com.google.android.material.card.MaterialCardView
+import com.example.mlk_pocari.databinding.ActivityCalculatorBinding
 import java.text.NumberFormat
 import java.util.Locale
 
 class CalculatorActivity : AppCompatActivity() {
 
+    private lateinit var binding: ActivityCalculatorBinding
+    private var lastCalculatedService = "Cuci Kiloan Reguler"
+    private var lastFormattedTotal = "Rp 0"
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_calculator)
+        binding = ActivityCalculatorBinding.inflate(layoutInflater)
+        setContentView(binding.root)
 
-        val toolbar = findViewById<MaterialToolbar>(R.id.toolbarCalc)
-        setSupportActionBar(toolbar)
+        setSupportActionBar(binding.toolbarCalc)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         supportActionBar?.setDisplayShowHomeEnabled(true)
 
-        toolbar.setNavigationOnClickListener {
+        binding.toolbarCalc.setNavigationOnClickListener {
             finish()
         }
 
-        val rgServices = findViewById<RadioGroup>(R.id.rgServices)
-        val etAmount = findViewById<EditText>(R.id.etAmount)
-        val cbParfum = findViewById<CheckBox>(R.id.cbParfum)
-        val cbSoftener = findViewById<CheckBox>(R.id.cbSoftener)
-        val cbAntiNoda = findViewById<CheckBox>(R.id.cbAntiNoda)
-        val btnCalculate = findViewById<Button>(R.id.btnCalculate)
-
-        val cardResult = findViewById<MaterialCardView>(R.id.cardResult)
-        val tvResultService = findViewById<TextView>(R.id.tvResultService)
-        val tvResultAddons = findViewById<TextView>(R.id.tvResultAddons)
-        val tvResultTotal = findViewById<TextView>(R.id.tvResultTotal)
-
-        btnCalculate.setOnClickListener {
-            val amountStr = etAmount.text.toString().trim()
+        binding.btnCalculate.setOnClickListener {
+            val amountStr = binding.etAmount.text.toString().trim()
             if (amountStr.isEmpty()) {
                 Toast.makeText(this, getString(R.string.calc_empty_warning), Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
@@ -55,7 +41,7 @@ class CalculatorActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
 
-            val (serviceName, unitPrice, unitLabel) = when (rgServices.checkedRadioButtonId) {
+            val (serviceName, unitPrice, unitLabel) = when (binding.rgServices.checkedRadioButtonId) {
                 R.id.rbExpress -> Triple("Cuci Kiloan Express", 10000.0, "kg")
                 R.id.rbDryClean -> Triple("Dry Cleaning / Satuan", 15000.0, "item")
                 R.id.rbBedcover -> Triple("Cuci Bedcover", 25000.0, "item")
@@ -65,15 +51,15 @@ class CalculatorActivity : AppCompatActivity() {
             var addonsTotal = 0.0
             val addonList = mutableListOf<String>()
 
-            if (cbParfum.isChecked) {
+            if (binding.cbParfum.isChecked) {
                 addonsTotal += 2000.0
                 addonList.add("Extra Parfum (+Rp 2.000)")
             }
-            if (cbSoftener.isChecked) {
+            if (binding.cbSoftener.isChecked) {
                 addonsTotal += 3000.0
                 addonList.add("Softener (+Rp 3.000)")
             }
-            if (cbAntiNoda.isChecked) {
+            if (binding.cbAntiNoda.isChecked) {
                 addonsTotal += 5000.0
                 addonList.add("Anti Noda (+Rp 5.000)")
             }
@@ -91,18 +77,30 @@ class CalculatorActivity : AppCompatActivity() {
                 amount.toString()
             }
 
-            tvResultService.text = getString(R.string.result_service_format, serviceName, displayAmount, unitLabel)
+            lastCalculatedService = "$serviceName ($displayAmount $unitLabel)"
+            lastFormattedTotal = formattedTotal
+
+            binding.tvResultService.text = getString(R.string.result_service_format, serviceName, displayAmount, unitLabel)
 
             val addonsText = if (addonList.isNotEmpty()) {
                 addonList.joinToString(", ")
             } else {
                 getString(R.string.result_addons_none)
             }
-            tvResultAddons.text = getString(R.string.result_addons_format, addonsText)
+            binding.tvResultAddons.text = getString(R.string.result_addons_format, addonsText)
 
-            tvResultTotal.text = formattedTotal
+            binding.tvResultTotal.text = formattedTotal
+            binding.cardResult.visibility = View.VISIBLE
+        }
 
-            cardResult.visibility = View.VISIBLE
+        binding.btnViewSummarySheet.setOnClickListener {
+            val randomNotaId = "#QC-${System.currentTimeMillis().toString().takeLast(5)}"
+            val bottomSheet = SummaryBottomSheetDialog(
+                orderId = randomNotaId,
+                serviceName = lastCalculatedService,
+                totalPrice = lastFormattedTotal,
+            )
+            bottomSheet.show(supportFragmentManager, "SummaryBottomSheetDialog")
         }
     }
 

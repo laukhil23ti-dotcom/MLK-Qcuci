@@ -28,6 +28,7 @@
     <string name="btn_camera_qr">KAMERA &amp; QR CODE</string>
     <string name="btn_scan_tracking">PINDAI QR NOTA UNTUK TRACKING</string>
     <string name="btn_take_proof">AMBIL FOTO BUKTI CUCIAN</string>
+    <string name="btn_view_summary_sheet">RINGKASAN NOTA (BOTTOM SHEET)</string>
     <string name="desc_proof_photo">Foto Bukti Cucian</string>
     <string name="scanned_nota_format">Nomor Nota: %1$s (Terverifikasi)</string>
     <string name="btn_skip">LEWATI</string>
@@ -46,6 +47,10 @@
     <string name="tagline_qcuci">Smart Laundry System</string>
     <string name="desc_main">Aplikasi pengelolaan laundry modern untuk manajemen transaksi cuci kiloan &amp; satuan, pemantauan status cuci, dan manajemen pelanggan secara efisien.</string>
     <string name="footer_qcuci">qcuci Management • 2026</string>
+
+    <string name="sheet_summary_title">Ringkasan Nota Transaksi</string>
+    <string name="sheet_label_total">Total Pembayaran:</string>
+    <string name="btn_confirm_print">KONFiRMASi &amp; CETAK NOTA</string>
 
     <string name="grid_title">Menu Layanan Utama</string>
     <string name="menu_kiloan">Laundry Kiloan</string>

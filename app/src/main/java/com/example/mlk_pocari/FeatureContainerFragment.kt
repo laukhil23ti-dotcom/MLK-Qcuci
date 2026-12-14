@@ -6,46 +6,43 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
+import com.example.mlk_pocari.databinding.FragmentFeatureContainerBinding
 import com.google.android.material.button.MaterialButton
 
 class FeatureContainerFragment : Fragment() {
 
-    private lateinit var btnSubKiloan: MaterialButton
-    private lateinit var btnSubSatuan: MaterialButton
-    private lateinit var btnSubTracking: MaterialButton
+    private var _binding: FragmentFeatureContainerBinding? = null
+    private val binding get() = _binding!!
 
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?,
-    ): View? {
-        return inflater.inflate(R.layout.fragment_feature_container, container, false)
+    ): View {
+        _binding = FragmentFeatureContainerBinding.inflate(inflater, container, false)
+        return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        btnSubKiloan = view.findViewById(R.id.btnSubKiloan)
-        btnSubSatuan = view.findViewById(R.id.btnSubSatuan)
-        btnSubTracking = view.findViewById(R.id.btnSubTracking)
-
         // Default sub-fragment on start
         loadSubFragment(SubKiloanFragment())
-        highlightActiveButton(btnSubKiloan)
+        highlightActiveButton(binding.btnSubKiloan)
 
-        btnSubKiloan.setOnClickListener {
+        binding.btnSubKiloan.setOnClickListener {
             loadSubFragment(SubKiloanFragment())
-            highlightActiveButton(btnSubKiloan)
+            highlightActiveButton(binding.btnSubKiloan)
         }
 
-        btnSubSatuan.setOnClickListener {
+        binding.btnSubSatuan.setOnClickListener {
             loadSubFragment(SubSatuanFragment())
-            highlightActiveButton(btnSubSatuan)
+            highlightActiveButton(binding.btnSubSatuan)
         }
 
-        btnSubTracking.setOnClickListener {
+        binding.btnSubTracking.setOnClickListener {
             loadSubFragment(SubTrackingFragment())
-            highlightActiveButton(btnSubTracking)
+            highlightActiveButton(binding.btnSubTracking)
         }
     }
 
@@ -60,7 +57,7 @@ class FeatureContainerFragment : Fragment() {
         val tealPrimary = ContextCompat.getColor(context, R.color.qcuci_teal_primary)
         val white = ContextCompat.getColor(context, R.color.white)
 
-        val allButtons = listOf(btnSubKiloan, btnSubSatuan, btnSubTracking)
+        val allButtons = listOf(binding.btnSubKiloan, binding.btnSubSatuan, binding.btnSubTracking)
 
         allButtons.forEach { btn ->
             if (btn == activeBtn) {
@@ -71,5 +68,10 @@ class FeatureContainerFragment : Fragment() {
                 btn.setTextColor(tealPrimary)
             }
         }
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
     }
 }
